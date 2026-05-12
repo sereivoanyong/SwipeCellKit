@@ -29,7 +29,6 @@ import UIKit
 @MainActor class SwipeController: NSObject {
     
     weak var swipeable: (UIView & Swipeable)?
-    weak var actionsContainerView: UIView?
     
     weak var delegate: SwipeControllerDelegate?
     weak var scrollView: UIScrollView?
@@ -54,9 +53,8 @@ import UIKit
         return gesture
     }()
     
-    init(swipeable: UIView & Swipeable, actionsContainerView: UIView) {
+    init(swipeable: UIView & Swipeable) {
         self.swipeable = swipeable
-        self.actionsContainerView = actionsContainerView
         
         super.init()
         
@@ -64,7 +62,8 @@ import UIKit
     }
 
     @objc func handlePan(gesture: UIPanGestureRecognizer) {
-        guard let target = actionsContainerView, let swipeable else { return }
+        guard let swipeable else { return }
+        let target = swipeable.actionsContainerView
 
         let velocity = gesture.velocity(in: target)
         
@@ -88,7 +87,8 @@ import UIKit
                 showActionsView(for: orientation)
             }
         case .changed:
-            guard let actionsView = swipeable.actionsView, let actionsContainerView = self.actionsContainerView else { return }
+            guard let actionsView = swipeable.actionsView else { return }
+            let actionsContainerView = swipeable.actionsContainerView
             guard swipeable.state.isActive else { return }
             
             if swipeable.state == .animatingToCenter {
@@ -146,7 +146,8 @@ import UIKit
                 }
             }
         case .ended, .cancelled, .failed:
-            guard let actionsView = swipeable.actionsView, let actionsContainerView = self.actionsContainerView else { return }
+            guard let actionsView = swipeable.actionsView else { return }
+            let actionsContainerView = swipeable.actionsContainerView
             if swipeable.state.isActive == false && swipeable.bounds.midX == target.center.x  {
                 return
             }
@@ -189,12 +190,9 @@ import UIKit
     }
     
     func configureActionsView(with actions: [SwipeAction], for orientation: SwipeActionsOrientation) {
-        guard let swipeable,
-            let actionsContainerView = self.actionsContainerView,
-            let scrollView = self.scrollView else {
-                return
-        }
+        guard let swipeable, let scrollView else { return }
 
+        let actionsContainerView = swipeable.actionsContainerView
         let options = delegate?.swipeController(self, editActionsOptionsForSwipeableFor: orientation) ?? SwipeOptions()
         
         swipeable.actionsView?.removeFromSuperview()
@@ -262,9 +260,10 @@ import UIKit
             }
         }()
         
-        animator.addAnimations({
-            guard let swipeable = self.swipeable, let actionsContainerView = self.actionsContainerView else { return }
+        animator.addAnimations({ [weak swipeable] in
+            guard let swipeable else { return }
             
+            let actionsContainerView = swipeable.actionsContainerView
             actionsContainerView.center = CGPoint(x: offset, y: actionsContainerView.center.y)
             swipeable.actionsView?.visibleWidth = abs(actionsContainerView.frame.minX)
             swipeable.layoutIfNeeded()
@@ -280,12 +279,9 @@ import UIKit
     }
     
     func traitCollectionDidChange(from previousTraitCollrection: UITraitCollection?, to traitCollection: UITraitCollection) {
-        guard let swipeable = self.swipeable,
-            let actionsContainerView = self.actionsContainerView,
-            previousTraitCollrection != nil else {
-                return
-        }
-        
+        guard let swipeable, previousTraitCollrection != nil else { return }
+
+        let actionsContainerView = swipeable.actionsContainerView
         if swipeable.state == .left || swipeable.state == .right {
             let targetOffset = targetCenter(active: swipeable.state.isActive)
             actionsContainerView.center = CGPoint(x: targetOffset, y: actionsContainerView.center.y)
@@ -403,7 +399,8 @@ extension SwipeController: SwipeActionsViewDelegate {
     }
     
     func performFillAction(action: SwipeAction, fillOption: SwipeExpansionStyle.FillOptions) {
-        guard let swipeable = self.swipeable, let actionsContainerView = self.actionsContainerView else { return }
+        guard let swipeable else { return }
+        let actionsContainerView = swipeable.actionsContainerView
         guard let actionsView = swipeable.actionsView, let indexPath = swipeable.indexPath else { return }
 
         let newCenter = swipeable.bounds.midX - (swipeable.bounds.width + actionsView.minimumButtonWidth) * actionsView.orientation.scale
@@ -421,8 +418,6 @@ extension SwipeController: SwipeActionsViewDelegate {
                 self.delegate?.swipeController(self, didDeleteSwipeableAt: indexPath)
                 
                 UIView.animate(withDuration: 0.3, animations: {
-                    guard let actionsContainerView = self.actionsContainerView else { return }
-                    
                     actionsContainerView.center.x = newCenter
                     actionsContainerView.mask?.frame.size.height = 0
                     swipeable.actionsView?.visibleWidth = abs(actionsContainerView.frame.minX)
@@ -430,8 +425,8 @@ extension SwipeController: SwipeActionsViewDelegate {
                     if fillOption.timing == .after {
                         actionsView.alpha = 0
                     }
-                }) { [weak self] _ in
-                    self?.actionsContainerView?.mask = nil
+                }) { [weak actionsContainerView, weak self] _ in
+                    actionsContainerView?.mask = nil
                     self?.resetSwipe()
                     self?.reset()
                 }
@@ -460,7 +455,8 @@ extension SwipeController: SwipeActionsViewDelegate {
     }
     
     func hideSwipe(animated: Bool, completion: ((Bool) -> Void)? = nil) {
-        guard let swipeable, let actionsContainerView else { return }
+        guard let swipeable else { return }
+        let actionsContainerView = swipeable.actionsContainerView
         guard swipeable.state == .left || swipeable.state == .right else { return }
         guard let actionView = swipeable.actionsView else { return }
         
@@ -483,7 +479,8 @@ extension SwipeController: SwipeActionsViewDelegate {
     }
     
     func resetSwipe() {
-        guard let swipeable = self.swipeable, let actionsContainerView = self.actionsContainerView else { return }
+        guard let swipeable else { return }
+        let actionsContainerView = swipeable.actionsContainerView
         
         let targetCenter = self.targetCenter(active: false)
         
@@ -498,7 +495,8 @@ extension SwipeController: SwipeActionsViewDelegate {
     }
     
     func setSwipeOffset(_ offset: CGFloat, animated: Bool = true, completion: ((Bool) -> Void)? = nil) {
-        guard let swipeable, let actionsContainerView else { return }
+        guard let swipeable else { return }
+        let actionsContainerView = swipeable.actionsContainerView
         
         guard offset != 0 else {
             hideSwipe(animated: animated, completion: completion)

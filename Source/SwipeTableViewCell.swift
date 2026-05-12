@@ -73,7 +73,7 @@ open class SwipeTableViewCell: UITableViewCell {
     func configure() {
         clipsToBounds = false
         
-        swipeController = SwipeController(swipeable: self, actionsContainerView: self)
+        swipeController = SwipeController(swipeable: self)
         swipeController.delegate = self
     }
     

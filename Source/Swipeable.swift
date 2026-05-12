@@ -12,6 +12,8 @@ import UIKit
 @MainActor protocol Swipeable: AnyObject {
     var state: SwipeState { get set }
     
+    var actionsContainerView: UIView { get }
+    
     var actionsView: SwipeActionsView? { get set }
     
     var frame: CGRect { get }
@@ -23,8 +25,16 @@ import UIKit
     var panGestureRecognizer: UIGestureRecognizer { get }
 }
 
-extension SwipeTableViewCell: Swipeable {}
-extension SwipeCollectionViewCell: Swipeable {}
+extension SwipeTableViewCell: Swipeable {
+    var actionsContainerView: UIView {
+        return self
+    }
+}
+extension SwipeCollectionViewCell: Swipeable {
+    var actionsContainerView: UIView {
+        return contentView
+    }
+}
 
 enum SwipeState: Int {
     case center = 0

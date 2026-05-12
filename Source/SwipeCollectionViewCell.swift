@@ -93,7 +93,7 @@ open class SwipeCollectionViewCell: UICollectionViewCell {
             ])
         }
         
-        swipeController = SwipeController(swipeable: self, actionsContainerView: contentView)
+        swipeController = SwipeController(swipeable: self)
         swipeController.delegate = self
     }
     
