@@ -10,7 +10,7 @@ import UIKit
 /**
  Adopt the `SwipeActionTransitioning` protocol in objects that implement custom appearance of actions during transition.
  */
-public protocol SwipeActionTransitioning {
+@MainActor public protocol SwipeActionTransitioning {
     /**
      Tells the delegate that transition change has occured.
      */
@@ -20,7 +20,7 @@ public protocol SwipeActionTransitioning {
 /**
  The `SwipeActionTransitioningContext` type provides information relevant to a specific action as transitioning occurs.
  */
-public struct SwipeActionTransitioningContext {
+@MainActor public struct SwipeActionTransitioningContext {
     /// The unique action identifier.
     public let actionIdentifier: String?
     

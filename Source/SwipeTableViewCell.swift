@@ -66,7 +66,7 @@ open class SwipeTableViewCell: UITableViewCell {
         configure()
     }
     
-    deinit {
+    isolated deinit {
         tableView?.panGestureRecognizer.removeTarget(self, action: nil)
     }
     

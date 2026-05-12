@@ -84,7 +84,7 @@ public struct SwipeExpansionStyle {
         self.completionAnimation = completionAnimation
     }
     
-    func shouldExpand(view: Swipeable, gesture: UIPanGestureRecognizer, in superview: UIView, within frame: CGRect? = nil) -> Bool {
+    @MainActor func shouldExpand(view: Swipeable, gesture: UIPanGestureRecognizer, in superview: UIView, within frame: CGRect? = nil) -> Bool {
         guard let actionsView = view.actionsView, let gestureView = gesture.view else { return false }
         guard abs(gesture.translation(in: gestureView).x) > minimumExpansionTranslation else { return false }
     
@@ -106,7 +106,7 @@ public struct SwipeExpansionStyle {
         return false
     }
     
-    func targetOffset(for view: Swipeable) -> CGFloat {
+    @MainActor func targetOffset(for view: Swipeable) -> CGFloat {
         return target.offset(for: view, minimumOverscroll: minimumTargetOverscroll)
     }
 }
@@ -120,7 +120,7 @@ extension SwipeExpansionStyle {
         /// The target is specified by a edge inset.
         case edgeInset(CGFloat)
         
-        func offset(for view: Swipeable, minimumOverscroll: CGFloat) -> CGFloat {
+        @MainActor func offset(for view: Swipeable, minimumOverscroll: CGFloat) -> CGFloat {
             guard let actionsView = view.actionsView else { return .greatestFiniteMagnitude }
             
             let offset: CGFloat = {
@@ -144,7 +144,7 @@ extension SwipeExpansionStyle {
         /// The trigger is specified by the distance in points past the fully exposed action view.
         case overscroll(CGFloat)
         
-        func isTriggered(view: Swipeable, gesture: UIPanGestureRecognizer, in superview: UIView, referenceFrame: CGRect) -> Bool {
+        @MainActor func isTriggered(view: Swipeable, gesture: UIPanGestureRecognizer, in superview: UIView, referenceFrame: CGRect) -> Bool {
             guard let actionsView = view.actionsView else { return false }
             
             switch self {

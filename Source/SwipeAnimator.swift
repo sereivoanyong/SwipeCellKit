@@ -7,7 +7,7 @@
 
 import UIKit
 
-protocol SwipeAnimator {
+@MainActor protocol SwipeAnimator: AnyObject {
     /// A Boolean value indicating whether the animation is currently running.
     var isRunning: Bool { get }
     

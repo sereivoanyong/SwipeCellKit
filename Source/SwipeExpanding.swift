@@ -10,7 +10,7 @@ import UIKit
 /**
  Adopt the `SwipeExpanding` protocol in objects that implement custom appearance of actions during expansion.
  */
-public protocol SwipeExpanding {
+@MainActor public protocol SwipeExpanding {
 
     /**
      Asks your object for the animation timing parameters.

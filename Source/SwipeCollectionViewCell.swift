@@ -75,7 +75,7 @@ open class SwipeCollectionViewCell: UICollectionViewCell {
         configure()
     }
     
-    deinit {
+    isolated deinit {
         collectionView?.panGestureRecognizer.removeTarget(self, action: nil)
     }
     

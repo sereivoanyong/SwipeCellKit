@@ -7,50 +7,32 @@
 
 import UIKit
 
-final class SwipeFeedback {
+@MainActor final class SwipeFeedback {
     enum Style {
         case light
         case medium
         case heavy
     }
     
-    @available(iOS 10.0.1, *)
-    private var feedbackGenerator: UIImpactFeedbackGenerator? {
-        get {
-            return _feedbackGenerator as? UIImpactFeedbackGenerator
-        }
-        set {
-            _feedbackGenerator = newValue
-        }
-    }
-    
-    private var _feedbackGenerator: Any?
+    private var feedbackGenerator: UIImpactFeedbackGenerator?
     
     init(style: Style) {
-        if #available(iOS 10.0.1, *) {
-            switch style {
-            case .light:
-                feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
-            case .medium:
-                feedbackGenerator = UIImpactFeedbackGenerator(style: .medium)
-            case .heavy:
-                feedbackGenerator = UIImpactFeedbackGenerator(style: .heavy)
-            }
-        } else {
-            _feedbackGenerator = nil
+        switch style {
+        case .light:
+            feedbackGenerator = UIImpactFeedbackGenerator(style: .light)
+        case .medium:
+            feedbackGenerator = UIImpactFeedbackGenerator(style: .medium)
+        case .heavy:
+            feedbackGenerator = UIImpactFeedbackGenerator(style: .heavy)
         }
     }
     
     func prepare() {
-        if #available(iOS 10.0.1, *) {
-            feedbackGenerator?.prepare()
-        }
+        feedbackGenerator?.prepare()
     }
     
     func impactOccurred() {
-        if #available(iOS 10.0.1, *) {
-            feedbackGenerator?.impactOccurred()
-        }
+        feedbackGenerator?.impactOccurred()
     }
 }
 

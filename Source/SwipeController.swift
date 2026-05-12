@@ -8,8 +8,8 @@
 import Foundation
 import UIKit
 
-protocol SwipeControllerDelegate: class {
-    
+@MainActor protocol SwipeControllerDelegate: AnyObject {
+
     func swipeController(_ controller: SwipeController, canBeginEditingSwipeableFor orientation: SwipeActionsOrientation) -> Bool
     
     func swipeController(_ controller: SwipeController, editActionsForSwipeableFor orientation: SwipeActionsOrientation) -> [SwipeAction]?
@@ -26,7 +26,7 @@ protocol SwipeControllerDelegate: class {
     
 }
 
-class SwipeController: NSObject {
+@MainActor class SwipeController: NSObject {
     
     weak var swipeable: (UIView & Swipeable)?
     weak var actionsContainerView: UIView?
@@ -64,8 +64,8 @@ class SwipeController: NSObject {
     }
 
     @objc func handlePan(gesture: UIPanGestureRecognizer) {
-        guard let target = actionsContainerView, var swipeable = self.swipeable else { return }
-        
+        guard let target = actionsContainerView, let swipeable else { return }
+
         let velocity = gesture.velocity(in: target)
         
         if delegate?.swipeController(self, canBeginEditingSwipeableFor: velocity.x > 0 ? .left : .right) == false {
@@ -189,7 +189,7 @@ class SwipeController: NSObject {
     }
     
     func configureActionsView(with actions: [SwipeAction], for orientation: SwipeActionsOrientation) {
-        guard var swipeable = self.swipeable,
+        guard let swipeable,
             let actionsContainerView = self.actionsContainerView,
             let scrollView = self.scrollView else {
                 return
@@ -460,7 +460,7 @@ extension SwipeController: SwipeActionsViewDelegate {
     }
     
     func hideSwipe(animated: Bool, completion: ((Bool) -> Void)? = nil) {
-        guard var swipeable = self.swipeable, let actionsContainerView = self.actionsContainerView else { return }
+        guard let swipeable, let actionsContainerView else { return }
         guard swipeable.state == .left || swipeable.state == .right else { return }
         guard let actionView = swipeable.actionsView else { return }
         
@@ -498,7 +498,7 @@ extension SwipeController: SwipeActionsViewDelegate {
     }
     
     func setSwipeOffset(_ offset: CGFloat, animated: Bool = true, completion: ((Bool) -> Void)? = nil) {
-        guard var swipeable = self.swipeable, let actionsContainerView = self.actionsContainerView else { return }
+        guard let swipeable, let actionsContainerView else { return }
         
         guard offset != 0 else {
             hideSwipe(animated: animated, completion: completion)

@@ -9,7 +9,7 @@ import UIKit
 
 // MARK: - Internal 
 
-protocol Swipeable {
+@MainActor protocol Swipeable: AnyObject {
     var state: SwipeState { get set }
     
     var actionsView: SwipeActionsView? { get set }
